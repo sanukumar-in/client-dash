@@ -30,7 +30,7 @@ A modern, responsive client and project management dashboard built with React, T
 - **Styling & UI:** Tailwind CSS v4, shadcn/ui, Radix UI, Lucide React
 - **Charts:** Recharts
 - **Forms & Validation:** React Hook Form, Zod
-- **Backend / BaaS:** Firebase Authentication & Cloud Firestore
+- **Backend & Security:** Firebase Authentication, Cloud Firestore, & Firestore Security Rules (`firestore.rules`)
 - **Build Tool:** Vite
 
 ## Project Structure
@@ -51,10 +51,14 @@ src/
 │   ├── Auth.tsx                # Sign In / Sign Up & Google OAuth page
 │   └── Dasboard.tsx            # Main dashboard view
 ├── App.tsx                     # Application routes
-├── firebase.ts                 # Firebase app, Auth, and Firestore initialization
+├── firebase.ts                 # Firebase app, Auth, and Firestore initialization (via env vars)
 ├── index.css                   # Tailwind CSS & theme tokens
 └── main.tsx                    # App entry point
 ```
+
+Root configuration files:
+- `firestore.rules` — Cloud Firestore security rules (auth-gated access, schema validation, immutable audit fields, default-deny)
+- `firebase.json` — Firebase CLI configuration pointing to `firestore.rules`
 
 ## Getting Started
 
@@ -71,17 +75,34 @@ cd client-dash
 npm install
 ```
 
-### 3. Configure Firebase
+### 3. Configure Environment Variables
 
-Update `src/firebase.ts` with your Firebase project credentials (Authentication with Email/Password and Google provider enabled, plus Cloud Firestore).
+Create a `.env` file in the project root (or set these in **Vercel → Settings → Environment Variables**):
 
-### 4. Run in Development Mode
+```env
+VITE_FIREBASE_API_KEY=your_api_key
+VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_STORAGE_BUCKET=your_project.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+VITE_FIREBASE_APP_ID=your_app_id
+```
+
+Make sure Firebase Authentication (Email/Password and Google provider) and Cloud Firestore are enabled in your Firebase Console.
+
+### 4. Deploy Firestore Security Rules
+
+```bash
+firebase deploy --only firestore:rules
+```
+
+### 5. Run in Development Mode
 
 ```bash
 npm run dev
 ```
 
-### 5. Build for Production
+### 6. Build for Production
 
 ```bash
 npm run build
